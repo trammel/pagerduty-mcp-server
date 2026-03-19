@@ -359,6 +359,24 @@ class TestLogEntryTools(unittest.TestCase):
         self.assertEqual(params["time_zone"], "UTC")
         self.assertTrue(params["total"])
 
+    @patch("pagerduty_mcp.tools.log_entries.paginate")
+    @patch("pagerduty_mcp.tools.log_entries.get_client")
+    def test_list_log_entries_without_query_model(self, mock_get_client, mock_paginate):
+        """Test list_log_entries without query_model maintains backward compatibility."""
+        mock_client = Mock()
+        mock_get_client.return_value = mock_client
+        mock_paginate.return_value = []
+
+        result = list_log_entries()
+
+        self.assertEqual(result.response, [])
+        mock_paginate.assert_called_once()
+        call_args = mock_paginate.call_args
+        self.assertEqual(call_args[1]["entity"], "log_entries")
+        self.assertIn("since", call_args[1]["params"])
+        self.assertIn("until", call_args[1]["params"])
+        self.assertEqual(call_args[1]["maximum_records"], LogEntryQuery().limit or 100)
+
 
 if __name__ == "__main__":
     unittest.main()

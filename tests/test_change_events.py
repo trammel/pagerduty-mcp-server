@@ -472,6 +472,40 @@ class TestChangeEventTools(unittest.TestCase):
 
         self.assertEqual(change_event.type, "change_event")
 
+    @patch("pagerduty_mcp.tools.change_events.paginate")
+    @patch("pagerduty_mcp.tools.change_events.get_client")
+    def test_list_change_events_without_query_model(self, mock_get_client, mock_paginate):
+        """Test list_change_events without query_model maintains backward compatibility."""
+        mock_get_client.return_value = self.mock_client
+        mock_paginate.return_value = []
+
+        result = list_change_events()
+
+        self.assertEqual(result.response, [])
+        mock_paginate.assert_called_once_with(
+            client=self.mock_client,
+            entity="change_events",
+            params=ChangeEventQuery().to_params(),
+            maximum_records=ChangeEventQuery().limit or 100,
+        )
+
+    @patch("pagerduty_mcp.tools.change_events.paginate")
+    @patch("pagerduty_mcp.tools.change_events.get_client")
+    def test_list_service_change_events_without_query_model(self, mock_get_client, mock_paginate):
+        """Test list_service_change_events without query_model maintains backward compatibility."""
+        mock_get_client.return_value = self.mock_client
+        mock_paginate.return_value = []
+
+        result = list_service_change_events("SERVICE123")
+
+        self.assertEqual(result.response, [])
+        mock_paginate.assert_called_once_with(
+            client=self.mock_client,
+            entity="services/SERVICE123/change_events",
+            params=ChangeEventQuery().to_params(),
+            maximum_records=ChangeEventQuery().limit or 100,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

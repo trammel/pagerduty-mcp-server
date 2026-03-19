@@ -17,7 +17,7 @@ def get_alert_from_incident(incident_id: str, alert_id: str) -> Alert:
     return Alert.model_validate(response)
 
 
-def list_alerts_from_incident(incident_id: str, query_model: AlertQuery) -> ListResponseModel[Alert]:
+def list_alerts_from_incident(incident_id: str, query_model: AlertQuery | None = None) -> ListResponseModel[Alert]:
     """List alerts for a specific incident.
 
     Args:
@@ -28,6 +28,7 @@ def list_alerts_from_incident(incident_id: str, query_model: AlertQuery) -> List
         List of Alert objects for the incident
 
     """
+    query_model = query_model or AlertQuery()
     params = query_model.to_params()
 
     response = paginate(

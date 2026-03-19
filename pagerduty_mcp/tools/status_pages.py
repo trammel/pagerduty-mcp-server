@@ -19,7 +19,7 @@ from pagerduty_mcp.models.status_pages import (
 from pagerduty_mcp.utils import paginate
 
 
-def list_status_pages(query_model: StatusPageQuery) -> ListResponseModel[StatusPage]:
+def list_status_pages(query_model: StatusPageQuery | None = None) -> ListResponseModel[StatusPage]:
     """List Status Pages with optional filtering.
 
     Args:
@@ -28,6 +28,7 @@ def list_status_pages(query_model: StatusPageQuery) -> ListResponseModel[StatusP
     Returns:
         List of StatusPage objects matching the query parameters
     """
+    query_model = query_model or StatusPageQuery()
     params = query_model.to_params()
 
     response = paginate(

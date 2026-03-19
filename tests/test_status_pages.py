@@ -543,6 +543,24 @@ class TestStatusPagesTools(unittest.TestCase):
         )
         self.assertEqual(json_data["post_update"]["reported_at"], "2023-12-12T14:30:00")
 
+    @patch("pagerduty_mcp.tools.status_pages.paginate")
+    @patch("pagerduty_mcp.tools.status_pages.get_client")
+    def test_list_status_pages_without_query_model(self, mock_get_client, mock_paginate):
+        """Test list_status_pages without query_model maintains backward compatibility."""
+        mock_client = Mock()
+        mock_get_client.return_value = mock_client
+        mock_paginate.return_value = []
+
+        result = list_status_pages()
+
+        self.assertEqual(result.response, [])
+        mock_paginate.assert_called_once_with(
+            client=mock_client,
+            entity="status_pages",
+            params=StatusPageQuery().to_params(),
+            maximum_records=StatusPageQuery().limit or 100,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
